@@ -18,9 +18,9 @@ python scripts/launch_vllm.py meta-llama/Llama-3.1-8B-Instruct
 
 - **`--hidden-states-path`** (str, default: `/tmp/hidden_states`) The directory to initially cache hidden states to. Note: hidden states may then be moved or deleted by training/offline data generation.
 
-- **`--target-layer-ids`** (int list, default: auto-select) Space-separated list of integer layer IDs from which to capture hidden states. Note: if `--include-last-layer` is enabled (default), the model's last layer will be appended to this list. Default: `[2, num_layers//2, num_layers-3]`
+- **`--target-layer-ids`** (int list, default: auto-select) Space-separated list of integer layer IDs from which to capture auxiliary hidden states. Note: if `--include-last-layer` is enabled (default), the model's last layer will be appended to this list for `verifier_last_hidden_states`. Default: `[2, num_layers//2, num_layers-3]`
 
-  **Important:** If set, you must also pass the same layer ids to the training script using `--target-layer-ids`.
+  **Important:** Pass the auxiliary layer IDs to the training script using `--target-layer-ids`. Do not include the appended final verifier layer unless you disabled `--include-last-layer`.
 
 - **`--include-last-layer` / `--no-include-last-layer`** (flag, default: `True`) For DFlash models, append the last layer (`num_hidden_layers`) to `target_layer_ids` for verifier hidden states extraction.
 

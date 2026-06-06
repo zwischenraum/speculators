@@ -52,6 +52,23 @@ DRAFT_ARCH_CONFIGS: dict[str, type] = {
 }
 
 
+def _get_first_config_attr(
+    config: PretrainedConfig,
+    *names: str,
+    required: bool = True,
+):
+    for name in names:
+        value = getattr(config, name, None)
+        if value is not None:
+            return value
+    if required:
+        formatted_names = " or ".join(f"'{name}'" for name in names)
+        raise AttributeError(
+            f"{type(config).__name__} has none of {formatted_names}"
+        )
+    return None
+
+
 def set_seed(seed: int, deterministic: bool = False):
     """Set random seeds for reproducibility."""
     random.seed(seed)
@@ -136,16 +153,23 @@ def create_transformer_layer_config(  # noqa: C901
     if hasattr(verifier_config, "text_config"):
         verifier_config = verifier_config.text_config
 
-    hidden_act = (
-        hidden_act
-        or getattr(verifier_config, "hidden_act", None)
-        or getattr(verifier_config, "hidden_activation", None)
+    hidden_act = hidden_act or _get_first_config_attr(
+        verifier_config,
+        "hidden_act",
+        "hidden_activation",
+        required=False,
     )
     if hidden_act is None:
         raise AttributeError(
             f"{type(verifier_config).__name__} has neither 'hidden_act' "
             "nor 'hidden_activation'"
         )
+
+    norm_eps = _get_first_config_attr(
+        verifier_config,
+        "rms_norm_eps",
+        "norm_eps",
+    )
 
     head_dim = getattr(verifier_config, "head_dim", None)
     num_attention_heads = verifier_config.num_attention_heads
@@ -182,7 +206,7 @@ def create_transformer_layer_config(  # noqa: C901
         hidden_act=hidden_act,
         max_position_embeddings=verifier_config.max_position_embeddings,
         initializer_range=verifier_config.initializer_range,
-        rms_norm_eps=verifier_config.rms_norm_eps,
+        rms_norm_eps=norm_eps,
         head_dim=head_dim,
         tie_word_embeddings=False,
         sliding_window=sliding_window,

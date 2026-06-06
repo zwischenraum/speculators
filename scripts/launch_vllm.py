@@ -62,12 +62,14 @@ def main():
     num_hidden_layers = config.num_hidden_layers
 
     if args.target_layer_ids:
-        target_layer_ids = args.target_layer_ids
+        requested_layer_ids = list(args.target_layer_ids)
+        target_layer_ids = list(requested_layer_ids)
         if args.include_last_layer and num_hidden_layers not in target_layer_ids:
             target_layer_ids.append(num_hidden_layers)
         warnings.warn(
-            f"Using custom target layer ids {target_layer_ids}. These "
-            "must also be explicitly passed into the training script.",
+            f"Using target layer ids {target_layer_ids} for extraction. Pass "
+            f"{requested_layer_ids} to the training script as --target-layer-ids; "
+            "the final verifier layer is reserved for verifier_last_hidden_states.",
             stacklevel=2,
         )
     else:

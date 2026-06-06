@@ -53,7 +53,9 @@ BLOCK_SIZE=8
 MAX_ANCHORS=3072
 NUM_LAYERS=5
 DRAFT_VOCAB_SIZE=32000
-TARGET_LAYER_IDS="2 18 33"  # Must match vLLM's eagle_aux_hidden_state_layer_ids
+# launch_vllm.py appends the final verifier layer by default for
+# verifier_last_hidden_states, so train.py should receive only these layers.
+TARGET_LAYER_IDS="2 18 33"
 
 # GPU assignments (online training needs separate GPUs for vLLM and training)
 VLLM_GPUS="0,1"

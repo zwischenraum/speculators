@@ -101,7 +101,7 @@ INFO:     Waiting for application startup.
 INFO:     Application startup complete
 ```
 
-**Note:** The `--target-layer-ids` must match what you pass to the training step. These specify which intermediate layers of the target model provide hidden states to the DFlash drafter. For more information on usage, please see the [launch_vllm.py cli reference](/cli/launch_vllm.md).
+**Note:** The `--target-layer-ids` values specify which intermediate layers of the target model provide hidden states to the DFlash drafter. By default, `launch_vllm.py` also appends the final verifier layer so the dataset can store `verifier_last_hidden_states`; pass only the intermediate layer IDs to the training step. For more information on usage, please see the [launch_vllm.py cli reference](/cli/launch_vllm.md).
 
 ## Step 3: Start Training
 
@@ -163,7 +163,7 @@ CUDA_VISIBLE_DEVICES=2,3 torchrun \
 - `--max-anchors 3072` - Maximum anchor positions during training
 - `--num-layers 5` - Number of draft transformer layers
 - `--draft-vocab-size 32000` - Reduced vocabulary size
-- `--target-layer-ids 2 18 33` - Target model layers to extract hidden states from (must match vLLM config)
+- `--target-layer-ids 2 18 33` - Target model auxiliary layers to train on; `launch_vllm.py` appends the final verifier layer separately by default
 - `--on-missing generate` - Generate hidden states on-the-fly if not cached
 - `--on-generate delete` - Delete generated hidden states after use (saves disk space)
 
